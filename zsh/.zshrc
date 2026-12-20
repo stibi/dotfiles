@@ -91,6 +91,12 @@ source ~/bin/current-dir-in-iterm-tab-title.sh
 source <(kubectl completion zsh)
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# Atuin: shell history synced to the atuin-server on the home VM moje.
+# Config is the `atuin` stow package. After fzf (here and in
+# .zshrc.d/fzf-key-bindings.zsh), because both bind ctrl-r and the later
+# bindkey wins; ctrl-t and alt-c stay fzf's.
+command -v atuin >/dev/null && eval "$(atuin init zsh)"
 export PATH="/opt/homebrew/opt/flux@2.6/bin:$PATH"
 
 # Local secrets (API keys etc.) — not tracked in dotfiles.

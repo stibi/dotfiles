@@ -1,0 +1,80 @@
+# Atuin client config, shared by the MacBook and zase-prace.
+# Every key and its default: `atuin default-config`, or crates/atuin-client/config.toml
+# upstream. Keys not set here are left at upstream's defaults on purpose.
+#
+# Any key can be overridden per machine with an ATUIN_<KEY> environment
+# variable, which wins over this file. zase-prace does that for sync_address.
+
+# --- sync --------------------------------------------------------------
+
+# Self-hosted atuin-server on the home VM `moje` (homelab repo, roles/atuin_server).
+# This is its MagicDNS name on the personal tailnet. The node is shared from
+# there to the work account, so the MacBook reaches it on the work tailnet,
+# at home or away. Use the full name: the short `doma-moje` depends on which
+# tailnet the Mac is on at the moment, while this one resolves from both
+# (verified from the work tailnet). zase-prace is on a different tailnet and
+# syncs over the home LAN instead; its zsh config exports ATUIN_SYNC_ADDRESS.
+#
+# Never leave this unset. The default is Atuin's public server, api.atuin.sh.
+sync_address = "http://doma-moje.tail2f667.ts.net:8888"
+
+# Sync runs only when a command finishes and the last sync is older than this.
+sync_frequency = "5m"
+
+# Homebrew updates the Mac and Ansible (homelab, roles/atuin) updates zase-prace.
+# The in-app update prompt would only suggest the wrong tool.
+update_check = false
+
+# --- recording ---------------------------------------------------------
+
+# Atuin already skips commands that start with a space, as HIST_IGNORE_SPACE
+# does. That leading space is the main tool for secrets; these regexes are
+# the safety net for the patterns that recur in this stack. secrets_filter
+# (default on) also catches AWS keys, GitHub PATs, Slack and Stripe tokens.
+history_filter = [
+  # Inline credentials: FOO_TOKEN=..., --password ..., password=...
+  "(?i)(token|secret|passw(or)?d|api_?key)[A-Z_]*=\\S",
+  "(?i)--(password|token|secret)[ =]\\S",
+  # Vault writes carry secret values on the command line.
+  "^vault (kv )?(put|patch) ",
+  "^op (item create|item edit) ",
+]
+
+# --- search UI ---------------------------------------------------------
+
+# Day before month in dates.
+dialect = "uk"
+
+# Ctrl-R only. The up arrow stays zsh's own prefix search
+# (up-line-or-beginning-search on zase-prace). Atuin on the up arrow opens a
+# full-screen picker for every recall, which is the most common complaint
+# from new users.
+bind_ctrl_r = true
+bind_up_arrow = false
+
+search_mode = "fuzzy"
+
+# Enter puts the picked command on the prompt instead of running it. Spelled
+# out because upstream writes enter_accept = true into the config it creates
+# on a fresh install. With kubectl contexts and Vault paths that differ only
+# in one word, a look before running is worth the extra keypress.
+enter_accept = false
+
+[search]
+# The picker opens in the first of these and Ctrl-R inside it cycles through
+# them in order. global = every machine; workspace = the current git
+# repository (the useful one in iac and homelab; skipped outside a repo).
+filters = ["global", "workspace", "host", "session", "directory"]
+
+[ui]
+# The host column tells the MacBook's commands from zase-prace's.
+columns = ["duration", "time", "host", "command"]
+
+[stats]
+# `atuin stats` counts these with their subcommand (kubectl get, not kubectl).
+common_subcommands = [
+  "apt", "brew", "cargo", "docker", "git", "go", "helm", "flux", "kubectl",
+  "kubie", "npm", "systemctl", "talosctl", "omnictl", "terraform",
+  "terragrunt", "tofu", "vault", "make",
+]
+common_prefix = ["sudo"]

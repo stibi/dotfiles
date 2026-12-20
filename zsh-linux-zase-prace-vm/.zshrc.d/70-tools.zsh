@@ -27,6 +27,25 @@ if (( $+commands[fzf] )); then
     fi
 fi
 
+# --- atuin -------------------------------------------------------------
+# Shell history in SQLite, synced to the atuin-server on moje. Config is the
+# shared `atuin` stow package. After fzf, because both bind ctrl-r and the
+# later bindkey wins; ctrl-t and alt-c stay fzf's. The up arrow stays
+# up-line-or-beginning-search (bind_up_arrow = false in the config).
+#
+# moje's MagicDNS name in config.toml is on the personal tailnet, which this
+# VM (on the work tailnet) cannot reach; sync over the home LAN instead. The
+# UniFi router registers DHCP hostnames under .localdomain (192.168.1.168, a
+# reservation). The bare `moje` does not resolve: there is no search domain.
+#
+# zsh-autosuggestions: atuin's init would prepend an "atuin" strategy, but
+# 90-plugins.zsh sets ZSH_AUTOSUGGEST_STRATEGY afterwards, so suggestions keep
+# coming from zsh's own history. ~/.histfile is still written as before.
+if (( $+commands[atuin] )); then
+    export ATUIN_SYNC_ADDRESS=http://moje.localdomain:8888
+    eval "$(atuin init zsh)"
+fi
+
 # --- zoxide ------------------------------------------------------------
 # `z <partial>` jumps to a frecent directory. Must come after compinit.
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
