@@ -3,7 +3,7 @@
 # One prompt for every machine: the zase-prace VM and the macOS laptop.
 #
 # The point of this file is that you can never mistake which machine you are
-# on. The laptop is "home" and stays quiet: stibi@host in mauve. zase-prace is
+# on. The laptop is "home" and stays quiet: stibi@host in teal. zase-prace is
 # "away" and is loud: a filled mauve badge at the start of line one. The
 # zase-prace stow package turns it on by exporting PROMPT_BADGE_VM
 # (zshrc.d/00-env.zsh); this file only reacts to it. Other boxes get the stock
@@ -45,18 +45,22 @@ style = 'bold fg:base bg:mauve'
 # user@host is redundant next to the badge, so both hide while it is set.
 # Root still shows: `sudo -i` resets the environment, so a root shell has no
 # PROMPT_BADGE_VM and gets the red root@host below instead.
+#
+# So in practice user@host is the laptop's prompt. Teal sits opposite the VM's
+# mauve on the colour wheel and is used by nothing else on the line, so the
+# two machines cannot be confused even out of the corner of your eye.
 [username]
 detect_env_vars = ['!PROMPT_BADGE_VM']
 show_always = true            # not just for root / SSH
 format = '[$user]($style)'
-style_user = 'bold mauve'
+style_user = 'bold teal'
 style_root = 'bold red'       # unmistakable when you are root
 
 [hostname]
 detect_env_vars = ['!PROMPT_BADGE_VM']
 ssh_only = false              # this is the whole point — always visible
 format = '[@$hostname]($style) '
-style = 'bold mauve'
+style = 'bold teal'
 
 # --- context -----------------------------------------------------------
 
