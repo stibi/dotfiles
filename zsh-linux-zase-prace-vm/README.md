@@ -22,7 +22,6 @@ one machine. Keeping it separate means the macOS config never has to grow
   60-functions.zsh         certexp, gcd, mkcd, extract
   70-tools.zsh             fzf, zoxide, direnv, kubectl, starship init
   90-plugins.zsh           autosuggestions + syntax highlighting (must be last)
-.config/starship.toml      prompt — always shows stibi@zase-prace in mauve
 .kube/kubie.yaml           kubie — reads ~/.kube/configs/*.yaml, prompt disabled
 ```
 
@@ -47,13 +46,15 @@ This is normally done for you by the `shell` role in the
 [homelab](https://github.com/stibi/homelab) Ansible repo, which also installs
 the packages the config expects.
 
-> **Do not** stow the `starship` or `kubie` packages on this host as well.
-> This package already provides `~/.config/starship.toml` and
-> `~/.kube/kubie.yaml`, and stow will refuse with a conflict.
+> The prompt is not in this package: it comes from the shared `starship`
+> package, which the homelab role stows as well. `15-appearance.zsh` derives a
+> light-mode copy of it, so it still follows the terminal's light/dark mode.
 >
+> **Do not** stow the `kubie` package on this host as well. This package
+> already provides `~/.kube/kubie.yaml`, and stow will refuse with a conflict.
 > The kubie config here differs from the shared `kubie/` package in one way:
-> `prompt.disable` is `true`, because this host's starship config renders the
-> kubernetes context itself. Leaving both enabled shows it twice.
+> `prompt.disable` is `true`, because starship renders the kubernetes context
+> itself. Leaving both enabled shows it twice.
 
 ## Machine-local secrets
 

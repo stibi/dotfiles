@@ -1,21 +1,189 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# One prompt for every machine: the zase-prace VM and the macOS laptop.
+#
+# The point of this file is that user@host is ALWAYS shown, in bold mauve, so
+# a glance at the first characters of the line tells you which machine you
+# are on. Other boxes get the stock prompt.
+#
+# The `palette` line below is the default (Mocha). On zase-prace,
+# zshrc.d/15-appearance.zsh rewrites it into a cached copy for light mode and
+# points STARSHIP_CONFIG there, so keep that line exactly as it is.
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$git_metrics\
+$kubernetes\
+$shlvl\
+$jobs\
+$sudo\
+$cmd_duration\
+$line_break\
+$status\
+$character"""
+
+add_newline = true
 palette = "catppuccin_mocha"
+
+# --- the host badge ----------------------------------------------------
+
+[username]
+show_always = true            # not just for root / SSH
+format = '[$user]($style)'
+style_user = 'bold mauve'
+style_root = 'bold red'       # unmistakable when you are root
+
+[hostname]
+ssh_only = false              # this is the whole point — always visible
+format = '[@$hostname]($style) '
+style = 'bold mauve'
+
+# --- context -----------------------------------------------------------
+
+[directory]
+format = '[$path]($style)[$read_only]($read_only_style) '
+style = 'bold blue'
+read_only = ' 󰌾'
+read_only_style = 'red'
+truncation_length = 4
+truncate_to_repo = false
+truncation_symbol = '…/'
+
+# Applied to the home-contracted path before truncation. The herdr key needs
+# its trailing slash, or the result keeps a stray leading "/".
+# ~/.herdr/worktrees/iac/feat-x  ->  ⎇ iac/feat-x
+[directory.substitutions]
+'~/.herdr/worktrees/' = '⎇ '
+'~/dev/atlas' = '󰒍 atlas'
+'~/dev/moje' = ' moje'
+
+[git_branch]
+format = '[$symbol$branch]($style) '
+symbol = ' '
+style = 'bold green'
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = 'bold peach'
+
+# The outer ( ) group drops the trailing space when the tree is clean, and
+# adds it when it is not; without it the status runs into the next module.
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = 'bold peach'
+conflicted = '='
+ahead = '⇡${count}'
+behind = '⇣${count}'
+diverged = '⇕⇡${ahead_count}⇣${behind_count}'
+untracked = '?${count}'
+stashed = '\$'
+modified = '✱${count}'
+staged = '+${count}'
+renamed = '»${count}'
+deleted = '✘${count}'
+
+# Uncommitted lines added/removed: how much an agent has touched a worktree.
+[git_metrics]
+disabled = false
+format = '([+$added]($added_style))([-$deleted]($deleted_style) )'
 
 [kubernetes]
 disabled = false
-format = '[$symbol$context]($style) in '
+format = '[$symbol$context( \($namespace\))]($style) '
+symbol = '☸ '
+style = 'bold sky'
+
+# First match wins. Every context is a live cluster and most production ones
+# are not named *prod* (cdx, dat, onprem), so red is the default and only
+# names ending in -dev are let off. Order matters: keep the catch-all last.
+[[kubernetes.contexts]]
+context_pattern = '.*-dev$'
+style = 'bold green'
+
+[[kubernetes.contexts]]
+context_pattern = '.*'
+style = 'bold red'
+
+# herdr panes start with SHLVL unset, so a pane shell is level 1 and
+# `kubie ctx` is level 2. Threshold 2 is what makes a kubie subshell visible;
+# kubie's own prompt marker is switched off in ~/.kube/kubie.yaml.
+[shlvl]
+disabled = false
+threshold = 2
+format = '[$symbol$shlvl]($style) '
+symbol = '↕ '
+style = 'bold overlay1'
+
+[jobs]
+format = '[$symbol$number]($style) '
+style = 'bold overlay1'
+
+# Shown while sudo has a cached credential, i.e. the next sudo won't ask.
+[sudo]
+disabled = false
+format = '[as $symbol]($style)'
+symbol = '🧙 '
+style = 'bold red'
 
 [cmd_duration]
 min_time = 500
-format = 'underwent [$duration](bold yellow)'
+format = 'took [$duration]($style) '
+style = 'bold yellow'
+
+# --- second line -------------------------------------------------------
 
 [status]
+disabled = false
 symbol = '🔴 '
 success_symbol = '🟢 '
 format = '[$symbol$common_meaning$signal_name$maybe_int]($style)'
 map_symbol = true
-disabled = false
+style = 'bold red'
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold yellow)'
+
+# --- palettes ----------------------------------------------------------
+#
+# Both flavours are defined here and the `palette` line at the top selects one.
+# starship has no env override for that, so .zshrc.d/15-appearance.zsh derives
+# a cached copy with the line rewritten and points STARSHIP_CONFIG at it. Keep
+# the two palettes' key names identical or the derived config breaks.
+
+[palettes.catppuccin_latte]
+rosewater = "#dc8a78"
+flamingo = "#dd7878"
+pink = "#ea76cb"
+mauve = "#8839ef"
+red = "#d20f39"
+maroon = "#e64553"
+peach = "#fe640b"
+yellow = "#df8e1d"
+green = "#40a02b"
+teal = "#179299"
+sky = "#04a5e5"
+sapphire = "#209fb5"
+blue = "#1e66f5"
+lavender = "#7287fd"
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+subtext0 = "#6c6f85"
+overlay2 = "#7c7f93"
+overlay1 = "#8c8fa1"
+overlay0 = "#9ca0b0"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+surface0 = "#ccd0da"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
