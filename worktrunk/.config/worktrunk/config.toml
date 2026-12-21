@@ -1,0 +1,85 @@
+# Worktrunk (`wt`) user config, shared by the MacBook and zase-prace.
+# All keys and defaults: https://worktrunk.dev/config/ or `wt config create`.
+
+# Where `wt switch --create` puts new worktrees: the same place, and the same
+# naming, herdr uses for the worktrees it creates (~/.herdr/worktrees/<repo>/
+# <branch with / turned into ->). One place to look, and `wt list`/`wt step
+# prune` treat both alike. The default would be a sibling of the repository,
+# ~/dev/atlas/iac.feat-x, next to the clones.
+worktree-path = "~/.herdr/worktrees/{{ repo }}/{{ branch | sanitize }}"
+
+[switch.picker]
+# The preview panel of `wt switch` (no arguments) pipes each diff through this
+# command, captures stdout and shows it; a pager that has not exited within
+# 2 s is killed and the raw diff shown instead.
+#
+# Not hunk, although core.pager is `hunk pager` and worktrunk would fall back
+# to it. Hunk is an interactive viewer: with stdout captured rather than on a
+# terminal, `hunk pager` passes the diff through unchanged, so the preview is
+# plain uncoloured text. Nor difftastic: it compares two files (or runs as
+# git's external diff) and cannot read a unified diff from stdin, which is
+# all this hook gets. delta renders once and exits, and is what every one of
+# the public worktrunk configs on GitHub uses here.
+#
+# Inline, not side-by-side: --features=-side-by-side switches off just that
+# one feature from the [delta] section of ~/.gitconfig, which the preview
+# pane is too narrow for (tested with 0.25, the version the homelab cli_tools
+# role pins). Line numbers and the syntax theme still come from there.
+#
+# For a proper hunk review of a worktree, pick it and open hunk there:
+#   wt switch -x hunk -- diff
+pager = "delta --paging=never --features=-side-by-side --width=$COLUMNS"
+
+# --- LLM commit messages and branch summaries ----------------------------
+
+# Used by `wt step commit`, `wt step squash` and the commit `wt merge` makes,
+# and, with [list] summary below, for one-line branch summaries. Upstream's
+# recommended Claude Code invocation: Haiku, no thinking, no tools, and
+# --safe-mode so no hooks, plugins, MCP servers or CLAUDE.md load (needs
+# Claude Code >= 2.1.169). --setting-sources='user' keeps a repository's
+# .claude/settings.json from changing auth; --no-session-persistence keeps
+# these runs out of `claude --continue`. The diff goes to Anthropic, the same
+# path the agents' work already takes.
+[commit.generation]
+command = "MAX_THINKING_TOKENS=0 claude -p --no-session-persistence --model=haiku --tools='' --safe-mode --setting-sources='user' --system-prompt=''"
+
+[list]
+# Summary column in `wt list --full` and the summary tab in the `wt switch`
+# picker. Generated per branch on demand, so it costs a Haiku call each.
+summary = true
+
+# --- hooks -------------------------------------------------------------
+
+# post-remove runs in the background, in the primary worktree, after the
+# worktree is gone; {{ worktree_path }} still names the removed one. With
+# dozens of worktrees created and pruned, zoxide would otherwise keep
+# offering `z` jumps into directories that no longer exist.
+[post-remove]
+zoxide = "zoxide remove '{{ worktree_path }}' 2>/dev/null || true"
+
+# --- aliases (wt <name>) -------------------------------------------------
+# Inspect with `wt config alias show <name>` or `wt config alias dry-run <name>`.
+
+[aliases]
+# New worktree and branch: `wt new feat/x`. Inherits wt switch's completion.
+new = "wt switch --create {{ args }}"
+
+# Everything, including branches without a worktree, with CI status, the
+# diff against the default branch and the LLM summary.
+ll = "wt --config-set 'list.branches=true' list --full"
+
+# This branch's commits that are not on the default branch yet.
+since-main = "git log --oneline {{ default_branch }}..HEAD"
+
+# Review this worktree in hunk: everything the branch changes since it left
+# the default branch, committed or not (diff from the merge-base to the
+# working tree).
+review = "hunk diff \"$(git merge-base HEAD {{ default_branch }})\""
+
+# Same, for another worktree: `wt review-pick` opens the picker, or
+# `wt review-pick <branch>` goes straight there, then runs `wt review` in it.
+review-pick = "wt switch {{ args }} -x wt -- review"
+
+# Remove merged worktrees and branches (`--dry-run` to preview). Worktrees
+# younger than a day are skipped by default.
+prune = "wt step prune {{ args }}"
