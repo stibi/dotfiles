@@ -65,3 +65,17 @@ key = "prefix+shift+a"
 type = "plugin_action"
 command = "jhochenbaum.hunkdiff.review:staged"
 description = "review staged changes with hunk"
+
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "stibi.ask.open"
+description = "find a conversation"
+
+[session]
+# herdr resumes every agent after a server restart, 100 ms apart by default.
+# A Claude Code resume peaks around 600 MB before settling near 200 MB, so the
+# ~110 agents of the default session starting together needed more than the
+# VM's 62 GiB and OOM-looped it on 2026-12-05. Ten seconds apart, the whole
+# session takes about 20 minutes to come back, but only a few load at once.
+startup_per_agent_delay_ms = 10000
