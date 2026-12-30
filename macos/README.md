@@ -9,6 +9,7 @@ Runs as a per-user `launchd` agent — set-and-forget after install.
 |------------|--------------------------------------------------------|-----------------------------------------------------------|
 | kubecolor  | This script seds `~/.kube/color.yaml`                  | `preset: light` ↔ `preset: dark`                          |
 | tmux       | This script runs `tmux source-file`                    | tmux's own `if-shell` picks `latte`/`mocha` on re-source  |
+| sofka      | This script writes `~/.config/sofka/conf.d/90-appearance.toml` | `[skin] name = "catppuccin-latte"` ↔ `-mocha`     |
 | k9s        | `K9S_SKIN` env var set in `zsh/.zshrc.d/appearance.zsh`| Each new shell exports the right value at startup         |
 | Ghostty    | Native dual-theme directive                            | `theme = light:catppuccin-latte,dark:catppuccin-mocha`    |
 
