@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Keeps an SSH forward of localhost:47657 to zase-prace's hunk session daemon
+  open, so hunk browser reviews started there (hw, hws, ... in
+  zsh-linux-zase-prace-vm/.zshrc.d/65-hunk.zsh) open on this Mac without a
+  manual `ssh -L`. The connection details live in the `zase-prace-hunk` host
+  entry of ~/.ssh/config; see README.md, "hunk review tunnel".
+
+  KeepAlive restarts ssh whenever it exits (VM rebooted, network gone, Mac
+  asleep); ThrottleInterval spaces the retries 30 s apart.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>cz.stibi.hunk-tunnel</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/ssh</string>
+        <string>-N</string>
+        <string>zase-prace-hunk</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+    <key>StandardErrorPath</key>
+    <string>/tmp/hunk-tunnel.log</string>
+</dict>
+</plist>

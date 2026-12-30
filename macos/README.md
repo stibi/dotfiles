@@ -145,3 +145,52 @@ The skin is driven by `K9S_SKIN`, which is fixed at *shell* startup. If you
 launched the shell before toggling appearance, the env var is stale. Open a
 new shell tab and relaunch k9s, or `source ~/.zshrc.d/appearance.zsh` first.
 Verify with `echo $K9S_SKIN`.
+
+---
+
+# hunk review tunnel
+
+`cz.stibi.hunk-tunnel.plist` is a second, unrelated launchd agent. It keeps an
+SSH forward of `localhost:47657` to zase-prace open, so hunk browser reviews
+started on the VM (`hw`, `hws`, `hwu`, `hwb`, `hwc`, `hwo` from
+`zsh-linux-zase-prace-vm/.zshrc.d/65-hunk.zsh`) open here by pasting the URL
+they print. hunk serves reviews on the VM's loopback only, and the forward
+uses the same port on both ends, so that URL works unchanged.
+
+## Install (one-time)
+
+Add a host entry to `~/.ssh/config` (not in this repo). `HostName` is whatever
+name reaches the VM from this Mac:
+
+```
+Host zase-prace-hunk
+    HostName doma-zase-prace
+    LocalForward 127.0.0.1:47657 127.0.0.1:47657
+    ExitOnForwardFailure yes   # exit, and let launchd retry, if the port is taken
+    ServerAliveInterval 30     # notice a dead connection within ~90 s
+    ServerAliveCountMax 3
+    BatchMode yes              # never wait on a prompt nobody can answer
+```
+
+Authentication must work without interaction. launchd jobs do not inherit
+`SSH_AUTH_SOCK` from your shell, so with the 1Password SSH agent add its
+`IdentityAgent` line to this entry. Accept the host key once by hand
+(`ssh zase-prace-hunk true`), since `BatchMode` refuses unknown hosts.
+
+```sh
+ln -sfn ~/dev/moje/dotfiles/macos/cz.stibi.hunk-tunnel.plist \
+        ~/Library/LaunchAgents/cz.stibi.hunk-tunnel.plist
+launchctl load ~/Library/LaunchAgents/cz.stibi.hunk-tunnel.plist
+```
+
+## Check
+
+```sh
+launchctl list | grep cz.stibi.hunk-tunnel   # a PID means ssh is up
+nc -z 127.0.0.1 47657 && echo forwarded      # something answers locally
+tail /tmp/hunk-tunnel.log                    # ssh's errors, if it keeps restarting
+```
+
+The forward is up even when no review is running; the page only loads while a
+review on the VM is serving. An ad-hoc `ssh -L 47657:...` at the same time
+fails with "Address already in use", because this agent already holds the port.
