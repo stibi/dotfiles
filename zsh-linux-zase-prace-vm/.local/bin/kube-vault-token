@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# kubectl exec credential plugin: a short-lived ServiceAccount token minted by Vault's
+# Kubernetes secrets engine through the local Vault Agent.
+#
+# kubeconfig: users[].user.exec.args = [<mount>, <role>, <namespace>]
+#   e.g. kubernetes-dat zase-prace-vm-reader devops-access
+#
+# The ExecCredential is cached in the user's tmpfs runtime dir until 5 minutes
+# before expiry, so kubectl calls do not mint a token each time. The token never
+# appears in process arguments.
+set -euo pipefail
+
+if (($# != 3)); then
+    echo "usage: ${0##*/} <vault-mount> <role> <namespace>" >&2
+    exit 2
+fi
+mount=$1 role=$2 namespace=$3
+
+umask 077
+cache_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kube-vault-token"
+cache="$cache_dir/$mount-$role.json"
+mkdir -p "$cache_dir"
+
+now=$(date +%s)
+if [[ -s $cache ]]; then
+    expires=$(jq -r '.status.expirationTimestamp' "$cache")
+    if (($(date -d "$expires" +%s) - now > 300)); then
+        cat "$cache"
+        exit 0
+    fi
+fi
+
+response=$(vault write -format=json "$mount/creds/$role" kubernetes_namespace="$namespace")
+ttl=$(jq -r '.lease_duration' <<<"$response")
+expires=$(date -u -d "@$((now + ttl))" +%Y-%m-%dT%H:%M:%SZ)
+
+jq --arg expires "$expires" '{
+    apiVersion: "client.authentication.k8s.io/v1",
+    kind: "ExecCredential",
+    status: {token: .data.service_account_token, expirationTimestamp: $expires}
+}' <<<"$response" >"$cache.tmp.$$"
+mv "$cache.tmp.$$" "$cache"
+cat "$cache"
