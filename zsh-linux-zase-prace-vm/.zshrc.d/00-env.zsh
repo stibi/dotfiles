@@ -10,7 +10,7 @@ export LESS='-R -F -X'
 # starship reads this instead of guessing at $XDG_CONFIG_HOME.
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 
-# Marks this machine as "away" in the shared starship prompt: a filled mauve
+# Marks this machine as "away" in the shared starship prompt: a filled peach
 # badge on line one. The laptop does not set it and keeps the quiet stibi@host
 # prompt. See the header of starship.toml.
 export PROMPT_BADGE_VM=zase-prace

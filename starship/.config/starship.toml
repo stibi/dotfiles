@@ -4,7 +4,7 @@
 #
 # The point of this file is that you can never mistake which machine you are
 # on. The laptop is "home" and stays quiet: stibi@host in teal. zase-prace is
-# "away" and is loud: a filled mauve badge at the start of line one. The
+# "away" and is loud: a filled peach badge at the start of line one. The
 # zase-prace stow package turns it on by exporting PROMPT_BADGE_VM
 # (zshrc.d/00-env.zsh); this file only reacts to it. Other boxes get the stock
 # prompt.
@@ -38,17 +38,20 @@ palette = "catppuccin_mocha"
 
 # Only set on zase-prace. A filled block is caught by peripheral vision in a
 # way that coloured text is not. fg:base keeps it readable in Latte and Mocha.
+# Peach: warm against the laptop's cool teal, and reads as "careful, away".
+# Not red, which already means root, a production cluster or a failed command.
+# The spaces inside the brackets are the block's padding, not stray blanks.
 [env_var.PROMPT_BADGE_VM]
 format = '[ 🐧 $env_value ]($style) '
-style = 'bold fg:base bg:mauve'
+style = 'bold fg:base bg:peach'
 
 # user@host is redundant next to the badge, so both hide while it is set.
 # Root still shows: `sudo -i` resets the environment, so a root shell has no
 # PROMPT_BADGE_VM and gets the red root@host below instead.
 #
-# So in practice user@host is the laptop's prompt. Teal sits opposite the VM's
-# mauve on the colour wheel and is used by nothing else on the line, so the
-# two machines cannot be confused even out of the corner of your eye.
+# So in practice user@host is the laptop's prompt. Teal is cool where the VM's
+# peach badge is warm, and is used by nothing else on the line, so the two
+# machines cannot be confused even out of the corner of your eye.
 [username]
 detect_env_vars = ['!PROMPT_BADGE_VM']
 show_always = true            # not just for root / SSH
