@@ -16,6 +16,9 @@ delay_seconds = 2
 [ui.toast.herdr]
 position = "bottom-right"
 
+[ui.sound]
+enabled = false
+
 [theme]
 name = "catppuccin"
 auto_switch = true
