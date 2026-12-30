@@ -30,3 +30,15 @@ export ANSIBLE_HASHI_VAULT_AUTH_METHOD=none
 # Vault provider) refuse to start without a token.
 export VAULT_TOKEN=vault-agent-placeholder
 export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/atlas-ansible"
+
+# One shared provider cache instead of a full copy in every .terraform: with
+# dozens of iac checkouts and worktrees, the copies (700M each for the AWS
+# provider) filled /home. Terraform links providers from here into .terraform.
+# Here in .zshenv, not .zshrc, so agents' non-interactive shells get it too.
+# Terraform does not create the directory: when it is missing, every init
+# prints an error and then carries on without the cache.
+#
+# Not safe for concurrent `terraform init`s writing the same new provider; a
+# clash shows up as a checksum error, and rerunning init fixes it.
+export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
+[[ -d $TF_PLUGIN_CACHE_DIR ]] || mkdir -p "$TF_PLUGIN_CACHE_DIR"
