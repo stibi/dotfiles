@@ -119,6 +119,7 @@
 
 [rebase]
 	autosquash = true
+	autoStash = true
 
 [fixup]
     menu = fzf --height '60%' \
