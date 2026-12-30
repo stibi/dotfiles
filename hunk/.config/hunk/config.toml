@@ -1,0 +1,36 @@
+# hunk (hunk.dev) — https://github.com/modem-dev/hunk
+#
+# Shared by zase-prace and the macOS laptop. Stow it with --no-folding: hunk
+# writes state.json and extensions/ into ~/.config/hunk, and without that flag
+# the whole directory would become a link into this repo.
+
+# "auto" asks the terminal for its background (OSC 11) at startup and picks
+# github-light-default or github-dark-default to match, dark if no answer.
+#
+# Not "terminal", although it looks best where it works: that theme builds its
+# colours from the terminal's 16-colour palette (OSC 4 queries), and herdr does
+# not answer those. Inside herdr, hunk then falls back to a generic xterm
+# palette, while plain Ghostty answers with its Catppuccin colours. herdr does
+# answer OSC 11, so "auto" picks the right side in both places.
+#
+# Not catppuccin-latte/-mocha either, though they are built in: "auto" only
+# chooses between the GitHub pair, and switching a named theme with the
+# appearance would need a wrapper that the git pager (`hunk pager`) and the
+# herdr hunkdiff plugin do not go through.
+theme = "auto"
+
+# Layout, not appearance: auto | split | stack.
+mode = "auto"
+
+vcs = "git"
+watch = false
+exclude_untracked = false
+line_numbers = true
+tab_width = 4
+wrap_lines = true
+hunk_headers = true
+menu_bar = true
+agent_notes = true
+transparent_background = false
+copy_decorations = false
+cursor_line = "row"
